@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>You are in the Queue - Mintix</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #10B981; /* Emerald Green / Mint */
+            --secondary-color: #1F2937; /* Dark Slate Grey */
+            --background-color: #F9FAFB;
+            --card-bg: #FFFFFF;
+            --text-color: #111827;
+            --light-text-color: #6B7280;
+            --border-color: #E5E7EB;
+            --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.07), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+            --font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--background-color);
+            color: var(--text-color);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 1rem;
+        }
+
+        .main-container {
+            max-width: 600px;
+            width: 100%;
+            text-align: center;
+            animation: fadeIn 0.8s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .logo {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            letter-spacing: -1px;
+            margin-bottom: 2rem;
+        }
+        
+        .logo span {
+            color: var(--secondary-color);
+        }
+
+        .queue-card {
+            background: var(--card-bg);
+            border-radius: 1rem;
+            box-shadow: var(--shadow);
+            padding: 2.5rem;
+            border-top: 5px solid var(--primary-color);
+        }
+
+        .queue-card h1 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin: 0 0 0.5rem;
+            color: var(--secondary-color);
+        }
+        
+        .queue-card p {
+            color: var(--light-text-color);
+            margin-bottom: 2rem;
+            line-height: 1.6;
+        }
+
+        .status-section {
+            margin-bottom: 2rem;
+        }
+
+        .status-title {
+            font-weight: 500;
+            color: var(--light-text-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .status-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+        
+        .status-value.small {
+            font-size: 1.5rem;
+        }
+
+        .loader {
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid var(--primary-color);
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            animation: spin 1.5s linear infinite;
+            margin: 0 auto 2rem;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .train-details {
+            background-color: #F9FAFB;
+            border: 1px solid var(--border-color);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            text-align: left;
+            margin-top: 2rem;
+        }
+
+        .train-details h3 {
+            font-size: 1.2rem;
+            color: var(--secondary-color);
+            margin: 0 0 1rem 0;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.75rem;
+        }
+
+        .detail-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.75rem;
+            font-size: 0.95rem;
+        }
+        .detail-item strong {
+            color: var(--text-color);
+            font-weight: 500;
+        }
+        .detail-item span {
+            color: var(--light-text-color);
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="main-container">
+    <div class="logo">Mint<span>ix</span></div>
+    <div class="queue-card">
+        <div id="joining-view">
+            <div class="loader"></div>
+            <h1>Joining the Queue...</h1>
+            <p>Please wait while we secure your spot. High demand is causing a short delay.</p>
+        </div>
+
+        <div id="status-view" style="display: none;">
+            <h1>You're in the Queue!</h1>
+            <p>Your patience is appreciated. Please do not refresh this page. You will be redirected automatically when it's your turn.</p>
+            
+            <div class="status-section">
+                <div class="status-title">Your Position</div>
+                <div id="position" class="status-value">--</div>
+            </div>
+            
+            <div class="status-section">
+                <div class="status-title">Your Slot Number</div>
+                <div id="slotNumber" class="status-value">--</div>
+            </div>
+
+            <div class="status-section">
+                <div class="status-title">Estimated Wait Time</div>
+                <div id="estimatedTime" class="status-value small">--</div>
+            </div>
+
+            <div class="train-details">
+                <h3>Your Selection</h3>
+                <div class="detail-item">
+                    <strong>Route:</strong>
+                    <span id="details-route"></span>
+                </div>
+                <div class="detail-item">
+                    <strong>Date:</strong>
+                    <span id="details-date"></span>
+                </div>
+                <div class="detail-item">
+                    <strong>Train:</strong>
+                    <span id="details-train"></span>
+                </div>
+                <div class="detail-item">
+                    <strong>Time:</strong>
+                    <span id="details-time"></span>
+                </div>
+                <div class="detail-item">
+                    <strong>Price:</strong>
+                    <span id="details-price"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const BACKEND_URL = 'http://localhost'; // NGINX Load Balancer
+
+    let statusInterval;
+    let timerInterval;
+
+    // --- Main function, runs on page load ---
+    async function init() {
+        const urlParams = new URLSearchParams(window.location.search);
+        displayTrainDetails(urlParams);
+
+        try {
+            const response = await fetch(`${BACKEND_URL}/join-queue`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({}) // No body needed, but good practice to send
+            });
+
+            if (!response.ok) throw new Error('Failed to join queue');
+
+            const data = await response.json();
+            userId = data.userId;
+
+            document.getElementById('position').textContent = data.position;
+            document.getElementById('slotNumber').textContent = data.slotNumber;
+            
+            // Calculate wait time and start the timer
+            const waitTimeMinutes = Math.max(0, data.slotNumber - 1);
+            startTimer(waitTimeMinutes * 60);
+
+            // Show status view and hide joining view
+            document.getElementById('joining-view').style.display = 'none';
+            document.getElementById('status-view').style.display = 'block';
+
+            // Start polling for status
+            statusInterval = setInterval(checkStatus, 5000); // Check every 5 seconds
+            // No initial checkStatus() needed, timer will handle it
+
+        } catch (error) {
+            console.error('Error joining queue:', error);
+            document.getElementById('joining-view').innerHTML = '<h1>Error</h1><p>Could not join the queue. Please try again.</p>';
+        }
+    }
+
+    // --- Starts the countdown timer ---
+    function startTimer(durationInSeconds) {
+        let timer = durationInSeconds;
+        const estimatedTimeEl = document.getElementById('estimatedTime');
+
+        timerInterval = setInterval(() => {
+            const minutes = Math.floor(timer / 60);
+            let seconds = timer % 60;
+
+            seconds = seconds < 10 ? "0" + seconds : seconds;
+            
+            estimatedTimeEl.textContent = `${minutes}:${seconds}`;
+
+            if (--timer < 0) {
+                clearInterval(timerInterval);
+                estimatedTimeEl.textContent = "Your turn!";
+                checkStatus(); // Time is up, check status immediately
+            }
+        }, 1000);
+    }
+
+    // --- Checks the user's status in the queue ---
+    async function checkStatus() {
+        if (!userId) return;
+
+        try {
+            const response = await fetch(`${BACKEND_URL}/check-status?userId=${userId}`);
+            if (!response.ok) throw new Error('Status check failed');
+
+            const data = await response.json();
+            
+            document.getElementById('position').textContent = data.position;
+            
+            if (data.status === 'ready') {
+                clearInterval(statusInterval);
+                clearInterval(timerInterval);
+                // Pass details to booking page
+                const urlParams = new URLSearchParams(window.location.search);
+                window.location.href = `/booking.html?${urlParams.toString()}`;
+            }
+        } catch (error) {
+            console.error('Error checking status:', error);
+            // Optional: Stop polling if there's a persistent error
+        }
+    }
+
+    // --- Displays train details from URL ---
+    function displayTrainDetails(params) {
+        document.getElementById('details-route').textContent = `${params.get('from')} → ${params.get('to')}`;
+        document.getElementById('details-date').textContent = new Date(params.get('date')).toLocaleDateString();
+        document.getElementById('details-train').textContent = params.get('train');
+        document.getElementById('details-time').textContent = params.get('time');
+        document.getElementById('details-price').textContent = params.get('price');
+    }
+
+    // --- Run initialization ---
+    init();
+</script>
+
+</body>
+</html>

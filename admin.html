@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Control Panel - Mintix</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #10B981;
+            --secondary-color: #1F2937;
+            --background-color: #F9FAFB;
+            --card-bg: #FFFFFF;
+            --text-color: #111827;
+            --light-text-color: #6B7280;
+            --border-color: #E5E7EB;
+            --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.07), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+            --font-family: 'Poppins', sans-serif;
+            --danger-color: #EF4444;
+            --danger-hover: #DC2626;
+        }
+        body {
+            font-family: var(--font-family);
+            background-color: var(--background-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 2rem;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--secondary-color);
+        }
+        .header p {
+            color: var(--light-text-color);
+            font-size: 1.1rem;
+        }
+        .control-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+        .control-card {
+            background: var(--card-bg);
+            border-radius: 1rem;
+            box-shadow: var(--shadow);
+            padding: 2rem;
+        }
+        .control-card h2 {
+            font-size: 1.5rem;
+            color: var(--secondary-color);
+            margin: 0 0 1.5rem 0;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 1rem;
+        }
+        .btn {
+            width: 100%;
+            font-family: var(--font-family);
+            font-size: 1rem;
+            font-weight: 700;
+            border: none;
+            padding: 0.8rem 1rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 1rem;
+        }
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        .btn-primary:hover {
+            background-color: #059669;
+        }
+        .btn-secondary {
+            background-color: var(--secondary-color);
+            color: white;
+        }
+        .btn-secondary:hover {
+            background-color: #374151;
+        }
+        .btn-danger {
+            background-color: var(--danger-color);
+            color: white;
+        }
+        .btn-danger:hover {
+            background-color: var(--danger-hover);
+        }
+        .input-group {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        .input-group input {
+            font-family: var(--font-family);
+            font-size: 1rem;
+            width: 100%;
+            padding: 0.8rem;
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            box-sizing: border-box;
+        }
+        .status-light {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-left: 10px;
+            vertical-align: middle;
+        }
+        .status-light.dynamic { background-color: #34D399; }
+        .status-light.forced { background-color: #FBBF24; }
+        .server-stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+        .server-card {
+            border-left: 4px solid var(--border-color);
+            transition: border-color 0.3s;
+            position: relative;
+        }
+        .traffic-light {
+            position: absolute;
+            top: 1.5rem;
+            right: 1.5rem;
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            background-color: #D1D5DB; /* Grey */
+            transition: background-color 0.1s;
+        }
+        .traffic-light.active {
+            background-color: #34D399; /* Green */
+            box-shadow: 0 0 10px #34D399, 0 0 20px #34D399;
+        }
+        .server-status {
+            font-weight: 700;
+        }
+        hr {
+            border: none;
+            border-top: 1px solid var(--border-color);
+            margin: 1.5rem 0;
+        }
+        #notification {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: var(--secondary-color);
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+            opacity: 0;
+            transition: opacity 0.5s, transform 0.5s;
+            pointer-events: none;
+        }
+        #notification.show {
+            opacity: 1;
+            transform: translate(-50%, -20px);
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>Admin Control Panel</h1>
+        <p>Use these controls to simulate different system conditions.</p>
+    </div>
+
+    <div class="control-grid">
+        <div class="control-card">
+            <h2>Queue Management</h2>
+            <div class="input-group">
+                <input type="number" id="dummy-users-input" placeholder="e.g., 500" min="1">
+                <button id="add-users-btn" class="btn btn-primary">Add Dummy Users</button>
+            </div>
+            <p>Current Queue Length: <strong id="queue-length">--</strong></p>
+            <button id="clear-queue-btn" class="btn btn-danger">Clear Entire Queue</button>
+        </div>
+    </div>
+
+    <div class="server-stats-grid">
+        <!-- Server 1 Stats -->
+        <div class="control-card server-card" id="server-1-card">
+            <span class="traffic-light" id="server-1-traffic-light"></span>
+            <h2>Server 1 (Port 3001)</h2>
+            <p>Status: <strong class="server-status" id="server-1-status">Fetching...</strong></p>
+            <button class="btn btn-secondary" id="server-1-overload-btn">Toggle Overload</button>
+        </div>
+        <!-- Server 2 Stats -->
+        <div class="control-card server-card" id="server-2-card">
+            <span class="traffic-light" id="server-2-traffic-light"></span>
+            <h2>Server 2 (Port 3002)</h2>
+            <p>Status: <strong class="server-status" id="server-2-status">Fetching...</strong></p>
+            <button class="btn btn-secondary" id="server-2-overload-btn">Toggle Overload</button>
+        </div>
+    </div>
+</div>
+
+<div id="notification"></div>
+
+<script>
+    const API_URL_S1 = 'http://localhost:3001';
+    const API_URL_S2 = 'http://localhost:3002';
+
+    const addUsersBtn = document.getElementById('add-users-btn');
+    const clearQueueBtn = document.getElementById('clear-queue-btn');
+    const dummyUsersInput = document.getElementById('dummy-users-input');
+    const queueLengthEl = document.getElementById('queue-length');
+
+    const s1OverloadBtn = document.getElementById('server-1-overload-btn');
+    const s2OverloadBtn = document.getElementById('server-2-overload-btn');
+
+    addUsersBtn.addEventListener('click', addDummyUsers);
+    clearQueueBtn.addEventListener('click', clearQueue);
+    s1OverloadBtn.addEventListener('click', () => toggleServerOverload(API_URL_S1, 1));
+    s2OverloadBtn.addEventListener('click', () => toggleServerOverload(API_URL_S2, 2));
+
+    // --- WebSocket Setup ---
+    function connectWebSocket(server) {
+        const ws = new WebSocket(server.url);
+
+        ws.onopen = () => {
+            console.log(`Connected to WebSocket on server ${server.num}`);
+        };
+
+        ws.onmessage = (event) => {
+            const message = JSON.parse(event.data);
+            if (message.type === 'request') {
+                flashTrafficLight(message.port);
+            }
+        };
+
+        ws.onclose = () => {
+            console.log(`Disconnected from WebSocket on server ${server.num}. Reconnecting...`);
+            // Reconnect only this specific server after a delay
+            setTimeout(() => connectWebSocket(server), 5000);
+        };
+
+        ws.onerror = (err) => {
+            console.error(`WebSocket error on server ${server.num}:`, err);
+            // The 'onclose' event will fire next, triggering the reconnect logic.
+        };
+    }
+
+    function initializeWebSockets() {
+        const servers = [
+            { url: 'ws://localhost:3001', num: 1 },
+            { url: 'ws://localhost:3002', num: 2 }
+        ];
+        servers.forEach(connectWebSocket);
+    }
+
+    function flashTrafficLight(port) {
+        const serverNum = port === 3001 ? 1 : 2;
+        const light = document.getElementById(`server-${serverNum}-traffic-light`);
+        if (light) {
+            light.classList.add('active');
+            setTimeout(() => {
+                light.classList.remove('active');
+            }, 300);
+        }
+    }
+
+
+    async function addDummyUsers() {
+        const count = parseInt(dummyUsersInput.value, 10);
+        if (!count || count < 1) {
+            showNotification('Please enter a valid number of users.', true);
+            return;
+        }
+        try {
+            const response = await fetch(`${API_URL_S1}/admin/add-dummy-users`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ count })
+            });
+            if (!response.ok) throw new Error('Failed to add users');
+            const data = await response.json();
+            showNotification(`${data.added} dummy users added. New queue length: ${data.newQueueLength}`);
+            dummyUsersInput.value = '';
+            fetchServerStats(); // Refresh stats
+        } catch (error) {
+            showNotification(error.message, true);
+        }
+    }
+
+    async function clearQueue() {
+        if (!confirm('Are you sure you want to clear the entire queue? This cannot be undone.')) {
+            return;
+        }
+        try {
+            const response = await fetch(`${API_URL_S1}/admin/clear-queue`, { method: 'POST' });
+            if (!response.ok) throw new Error('Failed to clear queue');
+            await response.json();
+            showNotification('Queue has been cleared successfully.');
+            fetchServerStats(); // Refresh stats
+        } catch (error) {
+            showNotification(error.message, true);
+        }
+    }
+
+    async function toggleServerOverload(serverUrl, serverNum) {
+        try {
+            const response = await fetch(`${serverUrl}/admin/toggle-overload`, { method: 'POST' });
+            if (!response.ok) throw new Error(`Server ${serverNum} did not respond.`);
+            const data = await response.json();
+            showNotification(`Server ${serverNum} overload set to ${data.isOverloaded}`);
+            fetchServerStats(); // Refresh stats
+        } catch (error) {
+            showNotification(error.message, true);
+        }
+    }
+    
+    function updateServerStatus(serverNum, data) {
+        const statusEl = document.getElementById(`server-${serverNum}-status`);
+        const cardEl = document.getElementById(`server-${serverNum}-card`);
+        
+        if (data.isOverloaded) {
+            statusEl.textContent = 'Overloaded';
+            statusEl.style.color = 'var(--danger-color)';
+            cardEl.style.borderColor = 'var(--danger-color)';
+        } else {
+            statusEl.textContent = 'Online';
+            statusEl.style.color = '#34D399'; // Green
+            cardEl.style.borderColor = '#34D399';
+        }
+        
+        // Update global status from server 1's perspective
+        if (serverNum === 1) {
+            queueLengthEl.textContent = data.queueLength;
+        }
+    }
+
+    function showNotification(message, isError = false) {
+        const notification = document.getElementById('notification');
+        notification.textContent = message;
+        notification.style.backgroundColor = isError ? 'var(--danger-color)' : 'var(--secondary-color)';
+        notification.classList.add('show');
+        setTimeout(() => {
+            notification.classList.remove('show');
+        }, 3000);
+    }
+    
+    async function fetchServerStats() {
+        const servers = [
+            { url: API_URL_S1, num: 1 },
+            { url: API_URL_S2, num: 2 }
+        ];
+
+        for (const server of servers) {
+            try {
+                const response = await fetch(`${server.url}/admin/server-stats`);
+                if (!response.ok) throw new Error('Offline');
+                const data = await response.json();
+                updateServerStatus(server.num, data);
+            } catch (e) {
+                const statusEl = document.getElementById(`server-${server.num}-status`);
+                const cardEl = document.getElementById(`server-${server.num}-card`);
+                statusEl.textContent = 'Offline';
+                statusEl.style.color = 'var(--light-text-color)';
+                cardEl.style.borderColor = 'var(--border-color)';
+            }
+        }
+    }
+
+    // Fetch initial status and set up polling
+    fetchServerStats();
+    setInterval(fetchServerStats, 5000); // Refresh stats every 5 seconds
+    initializeWebSockets(); // Initialize WebSocket connections
+</script>
+</body>
+</html>

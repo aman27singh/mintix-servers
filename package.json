@@ -1,0 +1,19 @@
+{
+  "name": "digital-queuing-system",
+  "version": "1.0.0",
+  "description": "A digital queuing system using Node.js, Express, and Redis.",
+  "main": "index.js",
+  "scripts": {
+    "start": "node server.js",
+    "start:server1": "PORT=3001 node server.js",
+    "start:server2": "PORT=3002 node server.js"
+  },
+  "dependencies": {
+    "chart.js": "^4.5.0",
+    "cors": "^2.8.5",
+    "express": "^4.18.2",
+    "redis": "^4.6.7",
+    "uuid": "^9.0.0",
+    "ws": "^8.18.3"
+  }
+}
